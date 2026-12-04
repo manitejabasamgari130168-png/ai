@@ -1,0 +1,65 @@
+# Bayesian Network for Disease Prediction
+
+from pgmpy.models import DiscreteBayesianNetwork
+from pgmpy.factors.discrete import TabularCPD
+from pgmpy.inference import VariableElimination
+
+# Step 1: Create Bayesian Network
+model = DiscreteBayesianNetwork([
+    ('Flu', 'Fever'),
+    ('Flu', 'Cough')
+])
+
+# Step 2: Define probabilities
+
+# Probability of Flu
+cpd_flu = TabularCPD(
+    variable='Flu',
+    variable_card=2,
+    values=[[0.9], [0.1]]
+)
+
+# Probability of Fever given Flu
+cpd_fever = TabularCPD(
+    variable='Fever',
+    variable_card=2,
+    values=[
+        [0.8, 0.2],
+        [0.2, 0.8]
+    ],
+    evidence=['Flu'],
+    evidence_card=[2]
+)
+
+# Probability of Cough given Flu
+cpd_cough = TabularCPD(
+    variable='Cough',
+    variable_card=2,
+    values=[
+        [0.7, 0.3],
+        [0.3, 0.7]
+    ],
+    evidence=['Flu'],
+    evidence_card=[2]
+)
+
+# Step 3: Add probabilities to the model
+model.add_cpds(cpd_flu, cpd_fever, cpd_cough)
+
+# Step 4: Check model
+print("Model Valid:", model.check_model())
+
+# Step 5: Perform inference
+inference = VariableElimination(model)
+
+result = inference.query(
+    variables=['Flu'],
+    evidence={'Fever': 1, 'Cough': 1}
+)
+
+# Step 6: Display result
+print("\nProbability of Disease:")
+
+print(result)
+
+print("\nProbability of Flu:", round(result.values[1] * 100, 2), "%")
