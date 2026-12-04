@@ -1,0 +1,141 @@
+# Value Iteration in Grid World
+
+# Grid size
+rows = 4
+cols = 4
+
+# Starting and Goal positions
+start = (0, 0)
+goal = (3, 3)
+
+# Obstacles
+obstacles = [(1, 1), (2, 1)]
+
+# Rewards
+goal_reward = 10
+step_reward = -1
+obstacle_reward = -10
+
+# Discount factor
+gamma = 0.9
+
+# Actions
+actions = {
+    'U': (-1, 0),
+    'D': (1, 0),
+    'L': (0, -1),
+    'R': (0, 1)
+}
+
+# Initialize values
+V = {}
+
+for r in range(rows):
+    for c in range(cols):
+        V[(r, c)] = 0
+
+# Check next position
+def move(state, action):
+    r, c = state
+    dr, dc = actions[action]
+
+    nr = r + dr
+    nc = c + dc
+
+    if (nr < 0 or nr >= rows or
+        nc < 0 or nc >= cols):
+        return state
+
+    if (nr, nc) in obstacles:
+        return state
+
+    return (nr, nc)
+
+
+# Value Iteration
+for iteration in range(100):
+
+    new_V = V.copy()
+
+    for state in V:
+
+        if state == goal:
+            continue
+
+        values = []
+
+        for action in actions:
+
+            next_state = move(state, action)
+
+            if next_state == goal:
+                reward = goal_reward
+            else:
+                reward = step_reward
+
+            value = reward + gamma * V[next_state]
+            values.append(value)
+
+        new_V[state] = max(values)
+
+    V = new_V
+
+
+# Find Optimal Policy
+policy = {}
+
+for state in V:
+
+    if state == goal:
+        policy[state] = 'G'
+        continue
+
+    best_action = None
+    best_value = float('-inf')
+
+    for action in actions:
+
+        next_state = move(state, action)
+
+        if next_state == goal:
+            reward = goal_reward
+        else:
+            reward = step_reward
+
+        value = reward + gamma * V[next_state]
+
+        if value > best_value:
+            best_value = value
+            best_action = action
+
+    policy[state] = best_action
+
+
+# Display Values and Policy
+print("VALUE ITERATION RESULTS")
+
+print("\nValue Table:")
+
+for r in range(rows):
+    for c in range(cols):
+        print(round(V[(r, c)], 2), end="\t")
+    print()
+
+print("\nOptimal Policy:")
+
+for r in range(rows):
+    for c in range(cols):
+
+        state = (r, c)
+
+        if state in obstacles:
+            print("X", end="\t")
+        else:
+            print(policy[state], end="\t")
+
+    print()
+
+print("\nStart Position:", start)
+print("Goal Position:", goal)
+print("Optimal Action:", policy[start])
+print("Goal Reached by following the optim
