@@ -1,0 +1,1168 @@
+import tkinter as tk
+from tkinter import messagebox
+import random
+
+
+class SudokuGame:
+
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Collateral & Chaos - Sudoku")
+        self.root.geometry("950x850")
+        self.root.resizable(False, False)
+
+        # ==============================
+        # COLLATERAL & CHAOS THEME
+        # ==============================
+
+        self.bg = "#17191C"
+        self.panel = "#23272B"
+        self.panel_light = "#2D3237"
+
+        self.red = "#C43D3D"
+        self.red_dark = "#8F2929"
+
+        self.orange = "#D47732"
+        self.orange_dark = "#A95520"
+
+        self.yellow = "#D5A83A"
+
+        self.white = "#F2F0EB"
+        self.gray = "#A9ADB1"
+        self.dark_gray = "#565B60"
+
+        self.cell_bg = "#F3F1EC"
+        self.fixed_bg = "#BFC1C2"
+
+        self.hint_bg = "#E3B66F"
+        self.wrong_bg = "#E8A2A2"
+
+        self.border = "#70757A"
+
+        self.root.configure(bg=self.bg)
+
+        # Game variables
+        self.difficulty = "Easy"
+
+        self.solution = []
+        self.puzzle = []
+
+        self.entries = []
+        self.fixed_cells = set()
+
+        self.hints_used = 0
+        self.checks = 0
+
+        self.show_menu()
+
+    # =====================================================
+    # BUTTON
+    # =====================================================
+
+    def create_button(
+        self,
+        parent,
+        text,
+        command,
+        bg=None,
+        width=15
+    ):
+
+        if bg is None:
+            bg = self.red
+
+        button = tk.Button(
+            parent,
+            text=text,
+            command=command,
+            font=("Arial", 11, "bold"),
+            bg=bg,
+            fg=self.white,
+            activebackground=self.red_dark,
+            activeforeground=self.white,
+            relief="flat",
+            bd=0,
+            width=width,
+            height=2,
+            cursor="hand2"
+        )
+
+        return button
+
+    # =====================================================
+    # MAIN MENU
+    # =====================================================
+
+    def show_menu(self):
+
+        for widget in self.root.winfo_children():
+            widget.destroy()
+
+        self.entries = []
+
+        # ------------------------------
+        # TITLE
+        # ------------------------------
+
+        header = tk.Frame(
+            self.root,
+            bg=self.bg
+        )
+
+        header.pack(
+            fill="x",
+            pady=(35, 10)
+        )
+
+        tk.Label(
+            header,
+            text="⚠  COLLATERAL & CHAOS  ⚠",
+            font=("Georgia", 28, "bold"),
+            bg=self.bg,
+            fg=self.red
+        ).pack()
+
+        tk.Label(
+            header,
+            text="SUDOKU OPERATIONS",
+            font=("Arial", 14, "bold"),
+            bg=self.bg,
+            fg=self.gray
+        ).pack(pady=5)
+
+        # ------------------------------
+        # MAIN PANEL
+        # ------------------------------
+
+        card = tk.Frame(
+            self.root,
+            bg=self.panel,
+            highlightbackground=self.red,
+            highlightthickness=2
+        )
+
+        card.pack(
+            padx=130,
+            pady=25,
+            fill="both",
+            expand=True
+        )
+
+        tk.Label(
+            card,
+            text="SELECT OPERATION LEVEL",
+            font=("Arial", 18, "bold"),
+            bg=self.panel,
+            fg=self.orange
+        ).pack(pady=(35, 10))
+
+        tk.Label(
+            card,
+            text="Choose your difficulty",
+            font=("Arial", 11),
+            bg=self.panel,
+            fg=self.gray
+        ).pack(pady=(0, 20))
+
+        # ------------------------------
+        # DIFFICULTY BUTTONS
+        # ------------------------------
+
+        difficulty_frame = tk.Frame(
+            card,
+            bg=self.panel
+        )
+
+        difficulty_frame.pack(pady=10)
+
+        self.easy_button = self.create_button(
+            difficulty_frame,
+            "EASY",
+            lambda: self.select_difficulty("Easy"),
+            width=12
+        )
+
+        self.easy_button.grid(
+            row=0,
+            column=0,
+            padx=7
+        )
+
+        self.medium_button = self.create_button(
+            difficulty_frame,
+            "MEDIUM",
+            lambda: self.select_difficulty("Medium"),
+            width=12
+        )
+
+        self.medium_button.grid(
+            row=0,
+            column=1,
+            padx=7
+        )
+
+        self.hard_button = self.create_button(
+            difficulty_frame,
+            "HARD",
+            lambda: self.select_difficulty("Hard"),
+            width=12
+        )
+
+        self.hard_button.grid(
+            row=0,
+            column=2,
+            padx=7
+        )
+
+        self.update_difficulty_buttons()
+
+        # ------------------------------
+        # START
+        # ------------------------------
+
+        self.create_button(
+            card,
+            "⚠  START OPERATION",
+            self.start_game,
+            bg=self.orange,
+            width=22
+        ).pack(pady=35)
+
+        # ------------------------------
+        # INFORMATION
+        # ------------------------------
+
+        info = tk.Frame(
+            card,
+            bg=self.panel_light,
+            padx=25,
+            pady=18
+        )
+
+        info.pack(
+            padx=35,
+            fill="x"
+        )
+
+        tk.Label(
+            info,
+            text="OPERATION RULES",
+            font=("Arial", 11, "bold"),
+            bg=self.panel_light,
+            fg=self.orange
+        ).pack()
+
+        tk.Label(
+            info,
+            text="Enter numbers → CHECK → Correct the damage",
+            font=("Arial", 10),
+            bg=self.panel_light,
+            fg=self.gray
+        ).pack(pady=5)
+
+    # =====================================================
+    # DIFFICULTY
+    # =====================================================
+
+    def select_difficulty(self, difficulty):
+
+        self.difficulty = difficulty
+
+        self.update_difficulty_buttons()
+
+    def update_difficulty_buttons(self):
+
+        buttons = {
+            "Easy": self.easy_button,
+            "Medium": self.medium_button,
+            "Hard": self.hard_button
+        }
+
+        for level, button in buttons.items():
+
+            if level == self.difficulty:
+
+                button.config(
+                    bg=self.red,
+                    fg=self.white
+                )
+
+            else:
+
+                button.config(
+                    bg=self.panel_light,
+                    fg=self.gray
+                )
+
+    # =====================================================
+    # START GAME
+    # =====================================================
+
+    def start_game(self):
+
+        self.create_puzzle()
+        self.show_game()
+
+    # =====================================================
+    # CREATE PUZZLE
+    # =====================================================
+
+    def create_puzzle(self):
+
+        self.solution = [
+            [0 for _ in range(9)]
+            for _ in range(9)
+        ]
+
+        # Generate complete Sudoku
+        self.generate_solution()
+
+        # Copy solution
+        self.puzzle = [
+            row[:] for row in self.solution
+        ]
+
+        # Remove cells according to difficulty
+        if self.difficulty == "Easy":
+
+            remove_count = 35
+
+        elif self.difficulty == "Medium":
+
+            remove_count = 45
+
+        else:
+
+            remove_count = 52
+
+        cells = [
+            (r, c)
+            for r in range(9)
+            for c in range(9)
+        ]
+
+        random.shuffle(cells)
+
+        for i in range(remove_count):
+
+            r, c = cells[i]
+
+            self.puzzle[r][c] = 0
+
+        # Store fixed cells
+        self.fixed_cells = set()
+
+        for r in range(9):
+
+            for c in range(9):
+
+                if self.puzzle[r][c] != 0:
+
+                    self.fixed_cells.add(
+                        (r, c)
+                    )
+
+    # =====================================================
+    # GENERATE SOLUTION
+    # =====================================================
+
+    def generate_solution(self):
+
+        empty = self.find_empty(
+            self.solution
+        )
+
+        if empty is None:
+
+            return True
+
+        row, col = empty
+
+        numbers = list(
+            range(1, 10)
+        )
+
+        random.shuffle(numbers)
+
+        for number in numbers:
+
+            if self.is_valid(
+                self.solution,
+                row,
+                col,
+                number
+            ):
+
+                self.solution[row][col] = number
+
+                if self.generate_solution():
+
+                    return True
+
+                self.solution[row][col] = 0
+
+        return False
+
+    # =====================================================
+    # FIND EMPTY
+    # =====================================================
+
+    def find_empty(self, board):
+
+        for r in range(9):
+
+            for c in range(9):
+
+                if board[r][c] == 0:
+
+                    return r, c
+
+        return None
+
+    # =====================================================
+    # VALIDATE NUMBER
+    # =====================================================
+
+    def is_valid(
+        self,
+        board,
+        row,
+        col,
+        number
+    ):
+
+        # Row
+        for c in range(9):
+
+            if board[row][c] == number:
+
+                return False
+
+        # Column
+        for r in range(9):
+
+            if board[r][col] == number:
+
+                return False
+
+        # 3 x 3 box
+        start_row = (row // 3) * 3
+        start_col = (col // 3) * 3
+
+        for r in range(
+            start_row,
+            start_row + 3
+        ):
+
+            for c in range(
+                start_col,
+                start_col + 3
+            ):
+
+                if board[r][c] == number:
+
+                    return False
+
+        return True
+
+    # =====================================================
+    # GAME SCREEN
+    # =====================================================
+
+    def show_game(self):
+
+        for widget in self.root.winfo_children():
+            widget.destroy()
+
+        self.entries = []
+
+        self.hints_used = 0
+        self.checks = 0
+
+        # ------------------------------
+        # HEADER
+        # ------------------------------
+
+        header = tk.Frame(
+            self.root,
+            bg=self.bg
+        )
+
+        header.pack(
+            fill="x",
+            pady=(18, 5)
+        )
+
+        tk.Label(
+            header,
+            text="⚠  COLLATERAL & CHAOS",
+            font=("Georgia", 24, "bold"),
+            bg=self.bg,
+            fg=self.red
+        ).pack()
+
+        tk.Label(
+            header,
+            text="SUDOKU OPERATIONS",
+            font=("Arial", 11, "bold"),
+            bg=self.bg,
+            fg=self.gray
+        ).pack(pady=3)
+
+        # ------------------------------
+        # STATUS BAR
+        # ------------------------------
+
+        status_frame = tk.Frame(
+            self.root,
+            bg=self.panel,
+            padx=20,
+            pady=8
+        )
+
+        status_frame.pack(
+            fill="x",
+            padx=55,
+            pady=8
+        )
+
+        self.progress_label = tk.Label(
+            status_frame,
+            text="Progress: 0 / 81",
+            font=("Arial", 10, "bold"),
+            bg=self.panel,
+            fg=self.gray
+        )
+
+        self.progress_label.pack(
+            side="left",
+            padx=15
+        )
+
+        self.hint_label = tk.Label(
+            status_frame,
+            text="Hints used: 0",
+            font=("Arial", 10, "bold"),
+            bg=self.panel,
+            fg=self.orange
+        )
+
+        self.hint_label.pack(
+            side="left",
+            padx=15
+        )
+
+        self.check_label = tk.Label(
+            status_frame,
+            text="Checks: 0",
+            font=("Arial", 10, "bold"),
+            bg=self.panel,
+            fg=self.gray
+        )
+
+        self.check_label.pack(
+            side="right",
+            padx=15
+        )
+
+        # ------------------------------
+        # SUDOKU BOARD
+        # ------------------------------
+
+        board_outer = tk.Frame(
+            self.root,
+            bg=self.red,
+            padx=4,
+            pady=4
+        )
+
+        board_outer.pack(pady=8)
+
+        board = tk.Frame(
+            board_outer,
+            bg=self.border
+        )
+
+        board.pack()
+
+        # ------------------------------
+        # CELLS
+        # ------------------------------
+
+        for r in range(9):
+
+            row_entries = []
+
+            for c in range(9):
+
+                # Larger gap after each 3x3 block
+                if c in [2, 5]:
+
+                    padx = (2, 6)
+
+                else:
+
+                    padx = (2, 2)
+
+                if r in [2, 5]:
+
+                    pady = (2, 6)
+
+                else:
+
+                    pady = (2, 2)
+
+                if (r, c) in self.fixed_cells:
+
+                    cell_bg = self.fixed_bg
+
+                else:
+
+                    cell_bg = self.cell_bg
+
+                entry = tk.Entry(
+                    board,
+                    width=2,
+                    font=("Arial", 21, "bold"),
+                    justify="center",
+                    bg=cell_bg,
+                    fg="#202326",
+                    disabledbackground=self.fixed_bg,
+                    disabledforeground="#303337",
+                    relief="flat",
+                    bd=0
+                )
+
+                entry.grid(
+                    row=r,
+                    column=c,
+                    padx=padx,
+                    pady=pady,
+                    ipady=5
+                )
+
+                if (r, c) in self.fixed_cells:
+
+                    entry.insert(
+                        0,
+                        str(self.puzzle[r][c])
+                    )
+
+                    entry.config(
+                        state="disabled"
+                    )
+
+                else:
+
+                    entry.bind(
+                        "<KeyRelease>",
+                        lambda event,
+                        rr=r,
+                        cc=c:
+                        self.handle_input(
+                            event,
+                            rr,
+                            cc
+                        )
+                    )
+
+                    entry.bind(
+                        "<FocusIn>",
+                        lambda event:
+                        self.highlight_cell(
+                            event.widget
+                        )
+                    )
+
+                row_entries.append(entry)
+
+            self.entries.append(row_entries)
+
+        # ------------------------------
+        # STATUS
+        # ------------------------------
+
+        self.status_label = tk.Label(
+            self.root,
+            text="Enter numbers. CHECK will inspect the board.",
+            font=("Arial", 10),
+            bg=self.bg,
+            fg=self.gray
+        )
+
+        self.status_label.pack(
+            pady=5
+        )
+
+        # ------------------------------
+        # CONTROL BUTTONS
+        # ------------------------------
+
+        controls = tk.Frame(
+            self.root,
+            bg=self.bg
+        )
+
+        controls.pack(pady=8)
+
+        self.create_button(
+            controls,
+            "⚠ CHECK",
+            self.check_board,
+            bg=self.red,
+            width=12
+        ).grid(
+            row=0,
+            column=0,
+            padx=5
+        )
+
+        self.create_button(
+            controls,
+            "💥 HINT",
+            self.give_hint,
+            bg=self.orange,
+            width=12
+        ).grid(
+            row=0,
+            column=1,
+            padx=5
+        )
+
+        self.create_button(
+            controls,
+            "↻ RESET",
+            self.reset_board,
+            bg=self.red_dark,
+            width=12
+        ).grid(
+            row=0,
+            column=2,
+            padx=5
+        )
+
+        self.create_button(
+            controls,
+            "⚡ NEW PUZZLE",
+            self.new_puzzle,
+            bg=self.yellow,
+            width=14
+        ).grid(
+            row=0,
+            column=3,
+            padx=5
+        )
+
+        self.create_button(
+            controls,
+            "⌂ MAIN MENU",
+            self.show_menu,
+            bg=self.panel_light,
+            width=14
+        ).grid(
+            row=0,
+            column=4,
+            padx=5
+        )
+
+    # =====================================================
+    # HIGHLIGHT CELL
+    # =====================================================
+
+    def highlight_cell(self, widget):
+
+        for r in range(9):
+
+            for c in range(9):
+
+                if (r, c) not in self.fixed_cells:
+
+                    if self.entries[r][c] == widget:
+
+                        widget.config(
+                            bg="#FFF1D9"
+                        )
+
+                    else:
+
+                        if self.entries[r][c].get() == "":
+
+                            self.entries[r][c].config(
+                                bg=self.cell_bg
+                            )
+
+    # =====================================================
+    # USER INPUT
+    # =====================================================
+
+    def handle_input(
+        self,
+        event,
+        row,
+        col
+    ):
+
+        entry = self.entries[row][col]
+
+        value = entry.get()
+
+        # Empty cell
+        if value == "":
+
+            entry.config(
+                bg=self.cell_bg,
+                fg="#202326"
+            )
+
+            self.update_progress()
+
+            return
+
+        # Only 1-9 allowed
+        if value not in "123456789":
+
+            entry.delete(
+                0,
+                tk.END
+            )
+
+            self.status_label.config(
+                text="Only numbers 1 to 9 are allowed.",
+                fg=self.red
+            )
+
+            return
+
+        # Keep only one digit
+        entry.delete(
+            0,
+            tk.END
+        )
+
+        entry.insert(
+            0,
+            value
+        )
+
+        entry.config(
+            bg=self.cell_bg,
+            fg="#202326"
+        )
+
+        # IMPORTANT:
+        # Do not tell the player whether the
+        # number is correct or incorrect.
+
+        self.status_label.config(
+            text="Entry recorded. Use CHECK to inspect it.",
+            fg=self.gray
+        )
+
+        self.update_progress()
+
+        if self.is_complete():
+
+            self.game_complete()
+
+    # =====================================================
+    # PROGRESS
+    # =====================================================
+
+    def update_progress(self):
+
+        filled = 0
+
+        for r in range(9):
+
+            for c in range(9):
+
+                if self.entries[r][c].get() != "":
+
+                    filled += 1
+
+        self.progress_label.config(
+            text=f"Progress: {filled} / 81"
+        )
+
+    # =====================================================
+    # CHECK BOARD
+    # =====================================================
+
+    def check_board(self):
+
+        self.checks += 1
+
+        self.check_label.config(
+            text=f"Checks: {self.checks}"
+        )
+
+        wrong_cells = []
+
+        filled = 0
+
+        for r in range(9):
+
+            for c in range(9):
+
+                if (r, c) in self.fixed_cells:
+
+                    continue
+
+                value = self.entries[r][c].get()
+
+                if value != "":
+
+                    filled += 1
+
+                    if int(value) != self.solution[r][c]:
+
+                        wrong_cells.append(
+                            (r, c)
+                        )
+
+        # ------------------------------
+        # WRONG NUMBERS
+        # ------------------------------
+
+        if wrong_cells:
+
+            for r, c in wrong_cells:
+
+                self.entries[r][c].config(
+                    bg=self.wrong_bg,
+                    fg=self.red_dark
+                )
+
+            self.status_label.config(
+                text=f"{len(wrong_cells)} incorrect entry(s) detected.",
+                fg=self.red
+            )
+
+            messagebox.showwarning(
+                "Collateral Detected",
+                f"{len(wrong_cells)} incorrect "
+                "number(s) detected.\n\n"
+                "Highlighted cells require correction.",
+                parent=self.root
+            )
+
+        # ------------------------------
+        # CORRECT SO FAR
+        # ------------------------------
+
+        elif filled < 81 - len(
+            self.fixed_cells
+        ):
+
+            self.status_label.config(
+                text="All entered numbers are currently correct.",
+                fg=self.orange
+            )
+
+            messagebox.showinfo(
+                "Inspection Complete",
+                "No incorrect entries detected.\n\n"
+                "Continue filling the remaining cells.",
+                parent=self.root
+            )
+
+        # ------------------------------
+        # COMPLETE
+        # ------------------------------
+
+        else:
+
+            self.game_complete()
+
+    # =====================================================
+    # HINT
+    # =====================================================
+
+    def give_hint(self):
+
+        empty_cells = []
+
+        for r in range(9):
+
+            for c in range(9):
+
+                if (r, c) not in self.fixed_cells:
+
+                    value = self.entries[r][c].get()
+
+                    if value == "":
+
+                        empty_cells.append(
+                            (r, c)
+                        )
+
+        if not empty_cells:
+
+            messagebox.showinfo(
+                "No Target Available",
+                "There are no empty cells remaining.",
+                parent=self.root
+            )
+
+            return
+
+        # Select random empty cell
+        row, col = random.choice(
+            empty_cells
+        )
+
+        correct_number = self.solution[row][col]
+
+        entry = self.entries[row][col]
+
+        # Reveal correct number
+        entry.insert(
+            0,
+            str(correct_number)
+        )
+
+        # Hint styling
+        entry.config(
+            bg=self.hint_bg,
+            fg=self.orange_dark
+        )
+
+        self.hints_used += 1
+
+        self.hint_label.config(
+            text=f"Hints used: {self.hints_used}"
+        )
+
+        self.status_label.config(
+            text="A correct number has been revealed.",
+            fg=self.orange
+        )
+
+        self.update_progress()
+
+        if self.is_complete():
+
+            self.game_complete()
+
+    # =====================================================
+    # RESET
+    # =====================================================
+
+    def reset_board(self):
+
+        answer = messagebox.askyesno(
+            "Reset Operation",
+            "Are you sure you want to clear "
+            "all entered numbers?",
+            parent=self.root
+        )
+
+        if not answer:
+
+            return
+
+        for r in range(9):
+
+            for c in range(9):
+
+                if (r, c) not in self.fixed_cells:
+
+                    self.entries[r][c].delete(
+                        0,
+                        tk.END
+                    )
+
+                    self.entries[r][c].config(
+                        bg=self.cell_bg,
+                        fg="#202326"
+                    )
+
+        self.hints_used = 0
+        self.checks = 0
+
+        self.hint_label.config(
+            text="Hints used: 0"
+        )
+
+        self.check_label.config(
+            text="Checks: 0"
+        )
+
+        self.status_label.config(
+            text="Operation reset. Start again.",
+            fg=self.gray
+        )
+
+        self.update_progress()
+
+    # =====================================================
+    # NEW PUZZLE
+    # =====================================================
+
+    def new_puzzle(self):
+
+        self.create_puzzle()
+
+        self.show_game()
+
+    # =====================================================
+    # COMPLETE
+    # =====================================================
+
+    def is_complete(self):
+
+        for r in range(9):
+
+            for c in range(9):
+
+                value = self.entries[r][c].get()
+
+                if value == "":
+
+                    return False
+
+                if int(value) != self.solution[r][c]:
+
+                    return False
+
+        return True
+
+    # =====================================================
+    # GAME COMPLETE
+    # =====================================================
+
+    def game_complete(self):
+
+        messagebox.showinfo(
+            "Operation Successful",
+            "CONGRATULATIONS!\n\n"
+            "The Sudoku operation has been completed "
+            "successfully.",
+            parent=self.root
+        )
+
+        play_again = messagebox.askyesno(
+            "Operation Complete",
+            "Do you want to start another puzzle?",
+            parent=self.root
+        )
+
+        if play_again:
+
+            self.new_puzzle()
+
+        else:
+
+            self.show_menu()
+
+
+# =========================================================
+# MAIN PROGRAM
+# =========================================================
+
+if __name__ == "__main__":
+
+    root = tk.Tk()
+
+    game = SudokuGame(root)
+
