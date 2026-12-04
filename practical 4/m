@@ -1,0 +1,1350 @@
+import tkinter as tk
+from tkinter import messagebox
+import random
+
+
+class TicTacToe:
+
+    # =========================================================
+    # WINNING POSITIONS
+    # =========================================================
+
+    WINNING_POSITIONS = [
+        (0, 1, 2),
+        (3, 4, 5),
+        (6, 7, 8),
+
+        (0, 3, 6),
+        (1, 4, 7),
+        (2, 5, 8),
+
+        (0, 4, 8),
+        (2, 4, 6)
+    ]
+
+    # =========================================================
+    # INITIALIZATION
+    # =========================================================
+
+    def __init__(self, root):
+
+        self.root = root
+
+        self.root.title("Tic Tac Toe")
+        self.root.geometry("850x760")
+        self.root.resizable(False, False)
+
+        # =====================================================
+        # COZY MELANCHOLY THEME
+        # =====================================================
+
+        self.bg = "#E8E1D5"          # Warm beige
+        self.paper = "#F5F0E8"       # Cream
+        self.card = "#DED6C8"        # Soft taupe
+
+        self.sage = "#7F9278"        # Muted sage
+        self.sage_dark = "#586852"   # Deep sage
+
+        self.blue = "#8299A8"        # Dusty blue
+        self.blue_dark = "#5D7483"
+
+        self.rose = "#B98F91"        # Dusty rose
+        self.rose_dark = "#8F696B"
+
+        self.brown = "#51483F"       # Warm dark brown
+        self.light_brown = "#766B60"
+
+        self.gold = "#B49A68"        # Muted gold
+        self.white = "#FFFDF8"
+
+        # =====================================================
+        # GAME DATA
+        # =====================================================
+
+        self.mode = ""
+        self.difficulty = ""
+
+        self.player_x = ""
+        self.player_o = ""
+
+        self.board = [""] * 9
+        self.current_player = "X"
+
+        self.score_x = 0
+        self.score_o = 0
+        self.draws = 0
+
+        self.buttons = []
+
+        self.show_menu()
+
+    # =========================================================
+    # CLEAR SCREEN
+    # =========================================================
+
+    def clear_screen(self):
+
+        for widget in self.root.winfo_children():
+            widget.destroy()
+
+    # =========================================================
+    # MAIN MENU
+    # =========================================================
+
+    def show_menu(self):
+
+        self.clear_screen()
+
+        # Main background
+        self.root.configure(bg=self.bg)
+
+        # -----------------------------------------------------
+        # Title
+        # -----------------------------------------------------
+
+        tk.Label(
+            self.root,
+            text="TIC TAC TOE",
+            font=("Georgia", 30, "bold"),
+            fg=self.brown,
+            bg=self.bg
+        ).pack(pady=(65, 5))
+
+        tk.Label(
+            self.root,
+            text="A quiet game of strategy",
+            font=("Georgia", 13, "italic"),
+            fg=self.light_brown,
+            bg=self.bg
+        ).pack()
+
+        # Small decorative line
+        tk.Frame(
+            self.root,
+            bg=self.gold,
+            height=2,
+            width=90
+        ).pack(pady=20)
+
+        tk.Label(
+            self.root,
+            text="Choose how you would like to play",
+            font=("Arial", 12),
+            fg=self.light_brown,
+            bg=self.bg
+        ).pack(pady=(0, 30))
+
+        # -----------------------------------------------------
+        # Cards
+        # -----------------------------------------------------
+
+        container = tk.Frame(
+            self.root,
+            bg=self.bg
+        )
+
+        container.pack()
+
+        # =====================================================
+        # FRIEND CARD
+        # =====================================================
+
+        friend_card = tk.Frame(
+            container,
+            bg=self.paper,
+            highlightbackground=self.sage,
+            highlightthickness=2,
+            width=310,
+            height=220
+        )
+
+        friend_card.grid(
+            row=0,
+            column=0,
+            padx=12
+        )
+
+        friend_card.pack_propagate(False)
+
+        tk.Label(
+            friend_card,
+            text="TWO PLAYERS",
+            font=("Arial", 10, "bold"),
+            fg=self.sage_dark,
+            bg=self.paper
+        ).pack(pady=(28, 8))
+
+        tk.Label(
+            friend_card,
+            text="Play with a Friend",
+            font=("Georgia", 18, "bold"),
+            fg=self.brown,
+            bg=self.paper
+        ).pack()
+
+        tk.Label(
+            friend_card,
+            text="Take turns and challenge\nsomeone beside you.",
+            font=("Arial", 11),
+            fg=self.light_brown,
+            bg=self.paper,
+            justify="center"
+        ).pack(pady=12)
+
+        tk.Button(
+            friend_card,
+            text="BEGIN",
+            font=("Arial", 10, "bold"),
+            bg=self.sage,
+            fg=self.white,
+            activebackground=self.sage_dark,
+            activeforeground=self.white,
+            bd=0,
+            width=16,
+            height=2,
+            cursor="hand2",
+            command=self.friend_setup
+        ).pack()
+
+        # =====================================================
+        # COMPUTER CARD
+        # =====================================================
+
+        computer_card = tk.Frame(
+            container,
+            bg=self.paper,
+            highlightbackground=self.blue,
+            highlightthickness=2,
+            width=310,
+            height=220
+        )
+
+        computer_card.grid(
+            row=0,
+            column=1,
+            padx=12
+        )
+
+        computer_card.pack_propagate(False)
+
+        tk.Label(
+            computer_card,
+            text="SINGLE PLAYER",
+            font=("Arial", 10, "bold"),
+            fg=self.blue_dark,
+            bg=self.paper
+        ).pack(pady=(28, 8))
+
+        tk.Label(
+            computer_card,
+            text="Play with Computer",
+            font=("Georgia", 18, "bold"),
+            fg=self.brown,
+            bg=self.paper
+        ).pack()
+
+        tk.Label(
+            computer_card,
+            text="Choose a difficulty and\nplay against the AI.",
+            font=("Arial", 11),
+            fg=self.light_brown,
+            bg=self.paper,
+            justify="center"
+        ).pack(pady=12)
+
+        tk.Button(
+            computer_card,
+            text="BEGIN",
+            font=("Arial", 10, "bold"),
+            bg=self.blue,
+            fg=self.white,
+            activebackground=self.blue_dark,
+            activeforeground=self.white,
+            bd=0,
+            width=16,
+            height=2,
+            cursor="hand2",
+            command=self.computer_setup
+        ).pack()
+
+        # -----------------------------------------------------
+        # Footer
+        # -----------------------------------------------------
+
+        tk.Label(
+            self.root,
+            text="Think carefully. Every move matters.",
+            font=("Georgia", 10, "italic"),
+            fg=self.light_brown,
+            bg=self.bg
+        ).pack(pady=45)
+
+    # =========================================================
+    # FRIEND SETUP
+    # =========================================================
+
+    def friend_setup(self):
+
+        self.mode = "friend"
+
+        self.clear_screen()
+
+        self.root.configure(bg=self.bg)
+
+        tk.Label(
+            self.root,
+            text="PLAY WITH FRIEND",
+            font=("Georgia", 27, "bold"),
+            fg=self.brown,
+            bg=self.bg
+        ).pack(pady=(45, 5))
+
+        tk.Label(
+            self.root,
+            text="Enter the names of both players",
+            font=("Arial", 12),
+            fg=self.light_brown,
+            bg=self.bg
+        ).pack(pady=(0, 25))
+
+        form = tk.Frame(
+            self.root,
+            bg=self.paper,
+            highlightbackground="#C7BDAE",
+            highlightthickness=1,
+            padx=45,
+            pady=30
+        )
+
+        form.pack()
+
+        # Player X
+        tk.Label(
+            form,
+            text="PLAYER X",
+            font=("Arial", 10, "bold"),
+            fg=self.sage_dark,
+            bg=self.paper
+        ).grid(
+            row=0,
+            column=0,
+            sticky="w",
+            pady=(0, 6)
+        )
+
+        self.x_entry = tk.Entry(
+            form,
+            font=("Arial", 13),
+            bg=self.white,
+            fg=self.brown,
+            insertbackground=self.brown,
+            width=27,
+            relief="solid",
+            bd=1
+        )
+
+        self.x_entry.grid(
+            row=1,
+            column=0,
+            ipady=8,
+            pady=(0, 20)
+        )
+
+        # Player O
+        tk.Label(
+            form,
+            text="PLAYER O",
+            font=("Arial", 10, "bold"),
+            fg=self.rose_dark,
+            bg=self.paper
+        ).grid(
+            row=2,
+            column=0,
+            sticky="w",
+            pady=(0, 6)
+        )
+
+        self.o_entry = tk.Entry(
+            form,
+            font=("Arial", 13),
+            bg=self.white,
+            fg=self.brown,
+            insertbackground=self.brown,
+            width=27,
+            relief="solid",
+            bd=1
+        )
+
+        self.o_entry.grid(
+            row=3,
+            column=0,
+            ipady=8,
+            pady=(0, 25)
+        )
+
+        tk.Button(
+            form,
+            text="START GAME",
+            font=("Arial", 10, "bold"),
+            bg=self.sage,
+            fg=self.white,
+            activebackground=self.sage_dark,
+            activeforeground=self.white,
+            bd=0,
+            width=20,
+            height=2,
+            cursor="hand2",
+            command=self.start_friend_game
+        ).grid(
+            row=4,
+            column=0
+        )
+
+        tk.Button(
+            self.root,
+            text="←  Back to Menu",
+            font=("Arial", 10),
+            bg=self.bg,
+            fg=self.light_brown,
+            activebackground=self.bg,
+            activeforeground=self.brown,
+            bd=0,
+            cursor="hand2",
+            command=self.show_menu
+        ).pack(pady=20)
+
+    # =========================================================
+    # COMPUTER SETUP
+    # =========================================================
+
+    def computer_setup(self):
+
+        self.mode = "computer"
+
+        self.clear_screen()
+
+        self.root.configure(bg=self.bg)
+
+        tk.Label(
+            self.root,
+            text="PLAY WITH COMPUTER",
+            font=("Georgia", 27, "bold"),
+            fg=self.brown,
+            bg=self.bg
+        ).pack(pady=(35, 5))
+
+        tk.Label(
+            self.root,
+            text="Enter your name",
+            font=("Arial", 12),
+            fg=self.light_brown,
+            bg=self.bg
+        ).pack(pady=(0, 10))
+
+        self.name_entry = tk.Entry(
+            self.root,
+            font=("Arial", 13),
+            bg=self.white,
+            fg=self.brown,
+            insertbackground=self.brown,
+            width=27,
+            relief="solid",
+            bd=1
+        )
+
+        self.name_entry.pack(ipady=8)
+
+        tk.Label(
+            self.root,
+            text="Choose your difficulty",
+            font=("Georgia", 15, "bold"),
+            fg=self.brown,
+            bg=self.bg
+        ).pack(pady=(30, 15))
+
+        difficulty_frame = tk.Frame(
+            self.root,
+            bg=self.bg
+        )
+
+        difficulty_frame.pack()
+
+        # Easy
+        self.easy_button = tk.Button(
+            difficulty_frame,
+            text="EASY",
+            font=("Arial", 10, "bold"),
+            bg=self.paper,
+            fg=self.sage_dark,
+            activebackground=self.sage,
+            activeforeground=self.white,
+            width=12,
+            height=2,
+            bd=1,
+            relief="solid",
+            cursor="hand2",
+            command=lambda: self.select_difficulty("Easy")
+        )
+
+        self.easy_button.grid(
+            row=0,
+            column=0,
+            padx=6
+        )
+
+        # Medium
+        self.medium_button = tk.Button(
+            difficulty_frame,
+            text="MEDIUM",
+            font=("Arial", 10, "bold"),
+            bg=self.paper,
+            fg=self.gold,
+            activebackground=self.gold,
+            activeforeground=self.white,
+            width=12,
+            height=2,
+            bd=1,
+            relief="solid",
+            cursor="hand2",
+            command=lambda: self.select_difficulty("Medium")
+        )
+
+        self.medium_button.grid(
+            row=0,
+            column=1,
+            padx=6
+        )
+
+        # Hard
+        self.hard_button = tk.Button(
+            difficulty_frame,
+            text="HARD",
+            font=("Arial", 10, "bold"),
+            bg=self.paper,
+            fg=self.rose_dark,
+            activebackground=self.rose,
+            activeforeground=self.white,
+            width=12,
+            height=2,
+            bd=1,
+            relief="solid",
+            cursor="hand2",
+            command=lambda: self.select_difficulty("Hard")
+        )
+
+        self.hard_button.grid(
+            row=0,
+            column=2,
+            padx=6
+        )
+
+        self.difficulty = "Easy"
+
+        self.select_difficulty("Easy")
+
+        tk.Button(
+            self.root,
+            text="START GAME",
+            font=("Arial", 10, "bold"),
+            bg=self.blue,
+            fg=self.white,
+            activebackground=self.blue_dark,
+            activeforeground=self.white,
+            bd=0,
+            width=20,
+            height=2,
+            cursor="hand2",
+            command=self.start_computer_game
+        ).pack(pady=35)
+
+        tk.Button(
+            self.root,
+            text="←  Back to Menu",
+            font=("Arial", 10),
+            bg=self.bg,
+            fg=self.light_brown,
+            activebackground=self.bg,
+            activeforeground=self.brown,
+            bd=0,
+            cursor="hand2",
+            command=self.show_menu
+        ).pack()
+
+    # =========================================================
+    # SELECT DIFFICULTY
+    # =========================================================
+
+    def select_difficulty(self, difficulty):
+
+        self.difficulty = difficulty
+
+        # Reset buttons
+        self.easy_button.config(
+            bg=self.paper,
+            fg=self.sage_dark,
+            relief="solid",
+            bd=1
+        )
+
+        self.medium_button.config(
+            bg=self.paper,
+            fg=self.gold,
+            relief="solid",
+            bd=1
+        )
+
+        self.hard_button.config(
+            bg=self.paper,
+            fg=self.rose_dark,
+            relief="solid",
+            bd=1
+        )
+
+        # Highlight selected button
+        if difficulty == "Easy":
+
+            self.easy_button.config(
+                bg=self.sage,
+                fg=self.white,
+                relief="solid",
+                bd=2
+            )
+
+        elif difficulty == "Medium":
+
+            self.medium_button.config(
+                bg=self.gold,
+                fg=self.white,
+                relief="solid",
+                bd=2
+            )
+
+        elif difficulty == "Hard":
+
+            self.hard_button.config(
+                bg=self.rose,
+                fg=self.white,
+                relief="solid",
+                bd=2
+            )
+
+    # =========================================================
+    # START FRIEND GAME
+    # =========================================================
+
+    def start_friend_game(self):
+
+        self.player_x = self.x_entry.get().strip()
+        self.player_o = self.o_entry.get().strip()
+
+        if self.player_x == "":
+
+            messagebox.showwarning(
+                "Name Required",
+                "Please enter Player X name.",
+                parent=self.root
+            )
+
+            return
+
+        if self.player_o == "":
+
+            messagebox.showwarning(
+                "Name Required",
+                "Please enter Player O name.",
+                parent=self.root
+            )
+
+            return
+
+        self.score_x = 0
+        self.score_o = 0
+        self.draws = 0
+
+        self.create_game_screen()
+
+    # =========================================================
+    # START COMPUTER GAME
+    # =========================================================
+
+    def start_computer_game(self):
+
+        self.player_x = self.name_entry.get().strip()
+
+        if self.player_x == "":
+
+            messagebox.showwarning(
+                "Name Required",
+                "Please enter your name.",
+                parent=self.root
+            )
+
+            return
+
+        self.player_o = "Computer"
+
+        self.score_x = 0
+        self.score_o = 0
+        self.draws = 0
+
+        self.create_game_screen()
+
+    # =========================================================
+    # CREATE GAME SCREEN
+    # =========================================================
+
+    def create_game_screen(self):
+
+        self.clear_screen()
+
+        self.root.configure(bg=self.bg)
+
+        self.board = [""] * 9
+        self.current_player = "X"
+        self.buttons = []
+
+        # -----------------------------------------------------
+        # Title
+        # -----------------------------------------------------
+
+        tk.Label(
+            self.root,
+            text="TIC TAC TOE",
+            font=("Georgia", 27, "bold"),
+            fg=self.brown,
+            bg=self.bg
+        ).pack(pady=(25, 3))
+
+        tk.Label(
+            self.root,
+            text="A quiet battle of strategy",
+            font=("Georgia", 10, "italic"),
+            fg=self.light_brown,
+            bg=self.bg
+        ).pack()
+
+        # -----------------------------------------------------
+        # Score
+        # -----------------------------------------------------
+
+        score_frame = tk.Frame(
+            self.root,
+            bg=self.paper,
+            highlightbackground="#C7BDAE",
+            highlightthickness=1,
+            padx=25,
+            pady=10
+        )
+
+        score_frame.pack(pady=15)
+
+        self.score_label = tk.Label(
+            score_frame,
+            text="",
+            font=("Arial", 11, "bold"),
+            fg=self.brown,
+            bg=self.paper
+        )
+
+        self.score_label.pack()
+
+        self.update_score()
+
+        # -----------------------------------------------------
+        # Turn
+        # -----------------------------------------------------
+
+        self.turn_label = tk.Label(
+            self.root,
+            text="",
+            font=("Georgia", 13, "bold"),
+            fg=self.sage_dark,
+            bg=self.bg
+        )
+
+        self.turn_label.pack(pady=(5, 12))
+
+        # -----------------------------------------------------
+        # Board
+        # -----------------------------------------------------
+
+        board_outer = tk.Frame(
+            self.root,
+            bg="#C8BDAE",
+            padx=5,
+            pady=5
+        )
+
+        board_outer.pack()
+
+        board_frame = tk.Frame(
+            board_outer,
+            bg=self.bg
+        )
+
+        board_frame.pack()
+
+        for i in range(9):
+
+            button = tk.Button(
+                board_frame,
+                text="",
+                font=("Georgia", 28, "bold"),
+                width=5,
+                height=2,
+                bg=self.paper,
+                fg=self.brown,
+                activebackground="#E2DACE",
+                activeforeground=self.brown,
+                disabledforeground=self.brown,
+                bd=0,
+                cursor="hand2",
+                command=lambda pos=i: self.player_move(pos)
+            )
+
+            button.grid(
+                row=i // 3,
+                column=i % 3,
+                padx=3,
+                pady=3
+            )
+
+            self.buttons.append(button)
+
+        # -----------------------------------------------------
+        # Controls
+        # -----------------------------------------------------
+
+        controls = tk.Frame(
+            self.root,
+            bg=self.bg
+        )
+
+        controls.pack(pady=22)
+
+        tk.Button(
+            controls,
+            text="NEW ROUND",
+            font=("Arial", 10, "bold"),
+            bg=self.sage,
+            fg=self.white,
+            activebackground=self.sage_dark,
+            activeforeground=self.white,
+            bd=0,
+            width=15,
+            height=2,
+            cursor="hand2",
+            command=self.new_round
+        ).grid(
+            row=0,
+            column=0,
+            padx=6
+        )
+
+        tk.Button(
+            controls,
+            text="MAIN MENU",
+            font=("Arial", 10, "bold"),
+            bg=self.blue,
+            fg=self.white,
+            activebackground=self.blue_dark,
+            activeforeground=self.white,
+            bd=0,
+            width=15,
+            height=2,
+            cursor="hand2",
+            command=self.show_menu
+        ).grid(
+            row=0,
+            column=1,
+            padx=6
+        )
+
+        self.update_turn()
+
+    # =========================================================
+    # PLAYER MOVE
+    # =========================================================
+
+    def player_move(self, position):
+
+        if self.board[position] != "":
+            return
+
+        if (
+            self.mode == "computer"
+            and self.current_player != "X"
+        ):
+            return
+
+        self.make_move(position)
+
+    # =========================================================
+    # MAKE MOVE
+    # =========================================================
+
+    def make_move(self, position):
+
+        self.board[position] = self.current_player
+
+        # X
+        if self.current_player == "X":
+
+            self.buttons[position].config(
+                text="X",
+                fg=self.sage_dark,
+                disabledforeground=self.sage_dark,
+                state="disabled"
+            )
+
+        # O
+        else:
+
+            self.buttons[position].config(
+                text="O",
+                fg=self.rose_dark,
+                disabledforeground=self.rose_dark,
+                state="disabled"
+            )
+
+        result = self.check_winner()
+
+        if result is not None:
+
+            self.end_game(result)
+
+            return
+
+        self.switch_player()
+
+        # Computer turn
+        if (
+            self.mode == "computer"
+            and self.current_player == "O"
+        ):
+
+            self.turn_label.config(
+                text="Computer is thinking...",
+                fg=self.blue_dark
+            )
+
+            self.root.after(
+                600,
+                self.computer_move
+            )
+
+    # =========================================================
+    # SWITCH PLAYER
+    # =========================================================
+
+    def switch_player(self):
+
+        if self.current_player == "X":
+
+            self.current_player = "O"
+
+        else:
+
+            self.current_player = "X"
+
+        self.update_turn()
+
+    # =========================================================
+    # UPDATE TURN
+    # =========================================================
+
+    def update_turn(self):
+
+        if self.current_player == "X":
+
+            self.turn_label.config(
+                text=f"{self.player_x}'s Turn  •  X",
+                fg=self.sage_dark
+            )
+
+        else:
+
+            self.turn_label.config(
+                text=f"{self.player_o}'s Turn  •  O",
+                fg=self.rose_dark
+            )
+
+    # =========================================================
+    # COMPUTER MOVE
+    # =========================================================
+
+    def computer_move(self):
+
+        if self.check_winner() is not None:
+            return
+
+        available = [
+            i for i in range(9)
+            if self.board[i] == ""
+        ]
+
+        if not available:
+            return
+
+        # Easy
+        if self.difficulty == "Easy":
+
+            position = random.choice(available)
+
+        # Medium
+        elif self.difficulty == "Medium":
+
+            position = self.medium_move()
+
+        # Hard
+        else:
+
+            position = self.hard_move()
+
+        self.make_move(position)
+
+    # =========================================================
+    # MEDIUM AI
+    # =========================================================
+
+    def medium_move(self):
+
+        available = [
+            i for i in range(9)
+            if self.board[i] == ""
+        ]
+
+        # Try to win
+        for position in available:
+
+            self.board[position] = "O"
+
+            if self.get_result() == "O":
+
+                self.board[position] = ""
+
+                return position
+
+            self.board[position] = ""
+
+        # Try to block player
+        for position in available:
+
+            self.board[position] = "X"
+
+            if self.get_result() == "X":
+
+                self.board[position] = ""
+
+                return position
+
+            self.board[position] = ""
+
+        # Center
+        if self.board[4] == "":
+
+            return 4
+
+        # Corners
+        corners = [0, 2, 6, 8]
+
+        free_corners = [
+            position
+            for position in corners
+            if self.board[position] == ""
+        ]
+
+        if free_corners:
+
+            return random.choice(free_corners)
+
+        # Random
+        return random.choice(available)
+
+    # =========================================================
+    # HARD AI
+    # =========================================================
+
+    def hard_move(self):
+
+        best_score = -1000
+        best_position = None
+
+        for position in range(9):
+
+            if self.board[position] == "":
+
+                self.board[position] = "O"
+
+                score = self.minimax(
+                    self.board,
+                    False
+                )
+
+                self.board[position] = ""
+
+                if score > best_score:
+
+                    best_score = score
+                    best_position = position
+
+        return best_position
+
+    # =========================================================
+    # MINIMAX
+    # =========================================================
+
+    def minimax(self, board, is_maximizing):
+
+        result = self.get_result(board)
+
+        if result == "O":
+            return 1
+
+        if result == "X":
+            return -1
+
+        if result == "Draw":
+            return 0
+
+        # Computer
+        if is_maximizing:
+
+            best_score = -1000
+
+            for position in range(9):
+
+                if board[position] == "":
+
+                    board[position] = "O"
+
+                    score = self.minimax(
+                        board,
+                        False
+                    )
+
+                    board[position] = ""
+
+                    best_score = max(
+                        best_score,
+                        score
+                    )
+
+            return best_score
+
+        # Player
+        else:
+
+            best_score = 1000
+
+            for position in range(9):
+
+                if board[position] == "":
+
+                    board[position] = "X"
+
+                    score = self.minimax(
+                        board,
+                        True
+                    )
+
+                    board[position] = ""
+
+                    best_score = min(
+                        best_score,
+                        score
+                    )
+
+            return best_score
+
+    # =========================================================
+    # GET RESULT
+    # =========================================================
+
+    def get_result(self, board=None):
+
+        if board is None:
+
+            board = self.board
+
+        for a, b, c in self.WINNING_POSITIONS:
+
+            if (
+                board[a] != ""
+                and board[a] == board[b]
+                and board[b] == board[c]
+            ):
+
+                return board[a]
+
+        if "" not in board:
+
+            return "Draw"
+
+        return None
+
+    # =========================================================
+    # CHECK WINNER
+    # =========================================================
+
+    def check_winner(self):
+
+        for a, b, c in self.WINNING_POSITIONS:
+
+            if (
+                self.board[a] != ""
+                and self.board[a] == self.board[b]
+                and self.board[b] == self.board[c]
+            ):
+
+                # Highlight winning boxes
+                for position in [a, b, c]:
+
+                    self.buttons[position].config(
+                        bg="#C7D1C1"
+                    )
+
+                return self.board[a]
+
+        if "" not in self.board:
+
+            return "Draw"
+
+        return None
+
+    # =========================================================
+    # END GAME
+    # =========================================================
+
+    def end_game(self, result):
+
+        # Disable board
+        for button in self.buttons:
+
+            button.config(
+                state="disabled",
+                cursor=""
+            )
+
+        # X wins
+        if result == "X":
+
+            self.score_x += 1
+
+            self.turn_label.config(
+                text=f"{self.player_x} wins",
+                fg=self.sage_dark
+            )
+
+        # O wins
+        elif result == "O":
+
+            self.score_o += 1
+
+            self.turn_label.config(
+                text=f"{self.player_o} wins",
+                fg=self.rose_dark
+            )
+
+        # Draw
+        else:
+
+            self.draws += 1
+
+            self.turn_label.config(
+                text="The game ends in a draw",
+                fg=self.gold
+            )
+
+        self.update_score()
+
+        self.root.after(
+            400,
+            lambda: self.show_result(result)
+        )
+
+    # =========================================================
+    # SHOW RESULT
+    # =========================================================
+
+    def show_result(self, result):
+
+        if result == "X":
+
+            message = f"{self.player_x} wins!"
+
+        elif result == "O":
+
+            message = f"{self.player_o} wins!"
+
+        else:
+
+            message = "The game is a draw."
+
+        # YES = New Round
+        # NO = Main Menu
+
+        play_again = messagebox.askyesno(
+            "Game Over",
+            message + "\n\nWould you like to play another game?",
+            parent=self.root
+        )
+
+        if play_again:
+
+            # YES
+            self.new_round()
+
+        else:
+
+            # NO
+            self.show_menu()
+
+    # =========================================================
+    # UPDATE SCORE
+    # =========================================================
+
+    def update_score(self):
+
+        self.score_label.config(
+            text=(
+                f"{self.player_x}  X  {self.score_x}"
+                f"      •      "
+                f"Draws  {self.draws}"
+                f"      •      "
+                f"{self.player_o}  O  {self.score_o}"
+            )
+        )
+
+    # =========================================================
+    # NEW ROUND
+    # =========================================================
+
+    def new_round(self):
+
+        self.board = [""] * 9
+
+        self.current_player = "X"
+
+        for button in self.buttons:
+
+            button.config(
+                text="",
+                state="normal",
+                bg=self.paper,
+                fg=self.brown,
+                cursor="hand2"
+            )
+
+        self.update_turn()
+
+
+# =============================================================
+# START PROGRAM
+# =============================================================
+
+root = tk.Tk()
+
+game = TicTacToe(root)
+
+root.mainloop()
