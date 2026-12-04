@@ -1,0 +1,112 @@
+# STRIPS Planning - Block World Problem
+
+# Initial State
+initial_state = {
+    "A_on_table",
+    "B_on_table",
+    "C_on_A",
+    "clear_B",
+    "clear_C",
+    "hand_empty"
+}
+
+# Goal State
+goal_state = {
+    "A_on_B",
+    "B_on_C",
+    "C_on_table"
+}
+
+# STRIPS Actions
+def pickup(block, state):
+    if block + "_on_table" in state and \
+       "clear_" + block in state and \
+       "hand_empty" in state:
+
+        state.remove(block + "_on_table")
+        state.remove("clear_" + block)
+        state.remove("hand_empty")
+
+        state.add("holding_" + block)
+
+        return True
+
+    return False
+
+
+def stack(block, target, state):
+    if "holding_" + block in state and \
+       "clear_" + target in state:
+
+        state.remove("holding_" + block)
+        state.remove("clear_" + target)
+
+        state.add(block + "_on_" + target)
+        state.add("clear_" + block)
+        state.add("hand_empty")
+
+        return True
+
+    return False
+
+
+def unstack(block, target, state):
+    if block + "_on_" + target in state and \
+       "clear_" + block in state and \
+       "hand_empty" in state:
+
+        state.remove(block + "_on_" + target)
+        state.remove("clear_" + block)
+        state.remove("hand_empty")
+
+        state.add("holding_" + block)
+        state.add("clear_" + target)
+
+        return True
+
+    return False
+
+
+# Main Program
+state = initial_state.copy()
+
+print("Initial State:")
+print(state)
+
+print("\nPlanning Actions:")
+
+# Step 1: Remove C from A
+unstack("C", "A", state)
+print("1. UNSTACK C from A")
+
+# Step 2: Place C on Table
+state.remove("holding_C")
+state.add("C_on_table")
+state.add("clear_C")
+state.add("hand_empty")
+print("2. PUT C on Table")
+
+# Step 3: Pick up B
+pickup("B", state)
+print("3. PICKUP B")
+
+# Step 4: Stack B on C
+stack("B", "C", state)
+print("4. STACK B on C")
+
+# Step 5: Pick up A
+pickup("A", state)
+print("5. PICKUP A")
+
+# Step 6: Stack A on B
+stack("A", "B", state)
+print("6. STACK A on B")
+
+print("\nFinal State:")
+print(state)
+
+# Check Goal
+if goal_state.issubset(state):
+    print("\nGoal Achieved Successfully!")
+else:
+    print("\nGoal Not Achieved!")
