@@ -1,0 +1,140 @@
+# Implementation of BFS, DFS and UCS
+graph = {
+    'A': [('B', 1), ('C', 2)],
+    'B': [('D', 2), ('E', 5)],
+    'C': [('F', 1)],
+    'D': [],
+    'E': [('G', 2)],
+    'F': [('G', 1)],
+    'G': []
+}
+
+# Calculate path cost
+def path_cost(path):
+    cost = 0
+
+    for i in range(len(path) - 1):
+        for neighbour, weight in graph[path[i]]:
+            if neighbour == path[i + 1]:
+                cost += weight
+                break
+
+    return cost
+
+
+# Breadth First Search
+def bfs(src, goal):
+    q = [[src]]
+    visited = set()
+    nodes = 0
+
+    while q:
+        path = q.pop(0)
+        node = path[-1]
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+        nodes += 1
+
+        if node == goal:
+            return path, nodes
+
+        for neighbour, weight in graph[node]:
+            if neighbour not in visited:
+                q.append(path + [neighbour])
+
+    return None, nodes
+
+
+# Depth First Search
+def dfs(src, goal):
+    stack = [[src]]
+    visited = set()
+    nodes = 0
+
+    while stack:
+        path = stack.pop()
+        node = path[-1]
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+        nodes += 1
+
+        if node == goal:
+            return path, nodes
+
+        for neighbour, weight in reversed(graph[node]):
+            if neighbour not in visited:
+                stack.append(path + [neighbour])
+
+    return None, nodes
+
+
+# Uniform Cost Search
+def ucs(src, goal):
+    q = [(0, [src])]
+    visited = set()
+    nodes = 0
+
+    while q:
+        q.sort(key=lambda x: x[0])
+        cost, path = q.pop(0)
+        node = path[-1]
+
+        if node in visited:
+            continue
+
+        visited.add(node)
+        nodes += 1
+
+        if node == goal:
+            return path, cost, nodes
+
+        for neighbour, weight in graph[node]:
+            if neighbour not in visited:
+                q.append((cost + weight, path + [neighbour]))
+
+    return None, None, nodes
+
+
+# Main Program
+src = 'A'
+goal = 'G'
+
+print("SOURCE:", src)
+print("GOAL:", goal)
+
+# BFS Result
+bfs_path, bfs_nodes = bfs(src, goal)
+
+print("\n--- BFS ---")
+print("Path:", bfs_path)
+print("Path Cost:", path_cost(bfs_path))
+print("Nodes Explored:", bfs_nodes)
+
+# DFS Result
+dfs_path, dfs_nodes = dfs(src, goal)
+
+print("\n--- DFS ---")
+print("Path:", dfs_path)
+print("Path Cost:", path_cost(dfs_path))
+print("Nodes Explored:", dfs_nodes)
+
+# UCS Result
+ucs_path, ucs_cost, ucs_nodes = ucs(src, goal)
+
+print("\n--- UCS ---")
+print("Path:", ucs_path)
+print("Path Cost:", ucs_cost)
+print("Nodes Explored:", ucs_nodes)
+
+# Comparison
+print("\n--- COMPARISON ---")
+print("Algorithm    Path Cost    Nodes Explored")
+print("BFS          ", path_cost(bfs_path), "           ", bfs_nodes)
+print("DFS          ", path_cost(dfs_path), "           ", dfs_nodes)
+print("UCS          ", ucs_cost, "           ", ucs_no
