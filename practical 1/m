@@ -1,0 +1,25 @@
+rooms = {
+    'A': 'Dirty',
+    'B': 'Dirty'
+}
+location = 'A'
+
+print("Initial Environment:", rooms)
+
+while 'Dirty' in rooms.values():
+
+    print("\nAgent Location:", location)
+
+    if rooms[location] == 'Dirty':
+        print("Room is Dirty - Cleaning...")
+        rooms[location] = 'Clean'
+
+    else:
+        print("Room is Clean")
+    if location == 'A':
+        location = 'B'
+    else:
+        location = 'A'
+
+print("\nFinal Environment:", rooms)
+print("All rooms are Clean!")
