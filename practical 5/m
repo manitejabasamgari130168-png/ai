@@ -1,0 +1,52 @@
+# Rule-Based Expert System for Disease Diagnosis
+
+print("====================================")
+print("     MEDICAL DIAGNOSIS SYSTEM")
+print("====================================")
+
+print("\nAnswer the following questions with yes or no.")
+
+fever = input("\nDo you have fever? ").lower()
+cough = input("Do you have cough? ").lower()
+cold = input("Do you have cold or sneezing? ").lower()
+headache = input("Do you have headache? ").lower()
+body_pain = input("Do you have body pain? ").lower()
+sore_throat = input("Do you have sore throat? ").lower()
+
+print("\n========== DIAGNOSIS ==========")
+
+# Rule 1
+if fever == "yes" and cough == "yes" and body_pain == "yes":
+    print("Possible Condition: Flu-like illness")
+    print("Advice: Rest, drink fluids and consult a doctor if needed.")
+
+# Rule 2
+elif cold == "yes" and cough == "yes" and fever == "no":
+    print("Possible Condition: Common cold")
+    print("Advice: Take rest and drink warm fluids.")
+
+# Rule 3
+elif fever == "yes" and headache == "yes" and body_pain == "yes":
+    print("Possible Condition: Viral illness")
+    print("Advice: Stay hydrated and seek medical advice.")
+
+# Rule 4
+elif sore_throat == "yes" and cough == "yes":
+    print("Possible Condition: Throat infection or irritation")
+    print("Advice: Drink fluids and consult a doctor if symptoms continue.")
+
+# Rule 5
+elif headache == "yes" and fever == "no":
+    print("Possible Condition: Headache")
+    print("Advice: Rest and drink enough water.")
+
+# Default Rule
+else:
+    print("Condition could not be identified.")
+    print("Advice: Consult a qualified healthcare professional.")
+
+print("\n====================================")
+print("       DIAGNOSIS COMPLETED")
+print("====================================")
+print("Note: This is only an educational system.")
+print("It does not replace professional medical advice.")
