@@ -1,0 +1,45 @@
+
+# Propositional Logic and Logical Inference
+
+# Given Facts
+R = True       # It is raining
+S = False      # Sprinkler is ON
+
+# Initial Facts
+W = False      # Ground is wet
+P = False      # Ground is slippery
+
+print("PROPOSITIONAL LOGIC SYSTEM")
+print("--------------------------")
+
+print("Rain:", R)
+print("Sprinkler:", S)
+
+# Rule 1: If it rains, ground becomes wet
+if R:
+    W = True
+    print("\nRule 1: Rain -> Wet Ground")
+    print("Conclusion: Ground is Wet")
+
+# Rule 2: If sprinkler is ON, ground becomes wet
+if S:
+    W = True
+    print("\nRule 2: Sprinkler -> Wet Ground")
+    print("Conclusion: Ground is Wet")
+
+# Rule 3: If ground is wet, it becomes slippery
+if W:
+    P = True
+    print("\nRule 3: Wet Ground -> Slippery")
+    print("Conclusion: Ground is Slippery")
+
+# Final Results
+print("\n----- FINAL CONCLUSIONS -----")
+
+print("Ground is Wet:", W)
+print("Ground is Slippery:", P)
+
+if W and P:
+    print("\nInference Successful!")
+else:
+    print("\nSome conclusions cannot be derived.")
